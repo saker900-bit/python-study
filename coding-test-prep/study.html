@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL·파이썬 7일 벼락치기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* 레이아웃: 왼쪽 고정 목차 + 오른쪽 교재. 형광펜(노랑)으로 핵심 표시하는 공부 노트 느낌 */
+:root {
+  --bg: #f6f7fa;
+  --paper: #ffffff;
+  --ink: #1b2233;
+  --muted: #5c6578;
+  --line: #dde1ea;
+  --accent: #2d4ed8;
+  --mark: #ffe680;
+  --code-bg: #eef1f7;
+  --done: #1f8a52;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-code: "JetBrains Mono", Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12151d; --paper: #1a1e29; --ink: #e5e8f0; --muted: #9aa2b5; --line: #2c3243;
+    --accent: #8ea6ff; --mark: #5c4d12; --code-bg: #232838; --done: #4fcf8a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12151d; --paper: #1a1e29; --ink: #e5e8f0; --muted: #9aa2b5; --line: #2c3243;
+  --accent: #8ea6ff; --mark: #5c4d12; --code-bg: #232838; --done: #4fcf8a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.7; }
+.wrap { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 32px; max-width: 1120px; margin: 0 auto; padding: 24px 20px 80px; }
+nav.toc { position: sticky; top: 16px; align-self: start; display: flex; flex-direction: column; gap: 2px; }
+.dday { background: var(--ink); color: var(--bg); border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+.dday b { display: block; font-size: 32px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.dday span { font-size: 13px; opacity: .8; }
+nav.toc a { color: var(--muted); text-decoration: none; padding: 7px 12px; border-radius: 6px; font-size: 15px; border-left: 3px solid transparent; }
+nav.toc a:hover { background: var(--paper); color: var(--ink); }
+nav.toc a.active { color: var(--accent); border-left-color: var(--accent); background: var(--paper); font-weight: 600; }
+nav.toc a.done::after { content: " ✓"; color: var(--done); font-weight: 700; }
+main { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+.lesson { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 28px 32px; scroll-margin-top: 16px; }
+.lesson > *:first-child { margin-top: 0; }
+h1 { font-size: 28px; line-height: 1.3; text-wrap: balance; margin: 0 0 16px; }
+h2 { font-size: 20px; margin: 32px 0 10px; padding-top: 16px; border-top: 1px dashed var(--line); text-wrap: balance; }
+h1 + h2, h1 + blockquote + h2 { border-top: 0; }
+p, li { max-width: 70ch; }
+a { color: var(--accent); }
+strong { background: linear-gradient(transparent 55%, var(--mark) 55%); }
+blockquote { margin: 12px 0; padding: 10px 16px; border-left: 4px solid var(--accent); background: var(--code-bg); border-radius: 0 8px 8px 0; color: var(--muted); }
+blockquote p { margin: 4px 0; }
+code { font-family: var(--font-code); font-size: .88em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+pre { position: relative; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 14px; }
+.copy { position: absolute; top: 8px; right: 8px; font: 600 12px var(--font-body); color: var(--muted); background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 3px 9px; cursor: pointer; }
+.copy:hover, .copy:focus-visible { color: var(--accent); border-color: var(--accent); }
+.tbl { overflow-x: auto; margin: 12px 0; }
+table { border-collapse: collapse; font-size: 14.5px; min-width: 100%; }
+th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+hr { display: none; }
+td:first-child { white-space: nowrap; }
+th { background: var(--code-bg); white-space: nowrap; }
+td { font-variant-numeric: tabular-nums; }
+details { margin: 16px 0; border: 1px solid var(--line); border-radius: 8px; padding: 0 16px; }
+details[open] { padding-bottom: 8px; }
+summary { cursor: pointer; padding: 12px 0; font-weight: 700; color: var(--accent); }
+summary:focus-visible, a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.check { display: flex; align-items: center; gap: 10px; margin-top: 24px; padding: 12px 16px; border-radius: 8px; background: var(--code-bg); font-weight: 600; cursor: pointer; }
+.check input { width: 20px; height: 20px; accent-color: var(--done); }
+.check.on { color: var(--done); }
+@media (max-width: 820px) {
+  .wrap { grid-template-columns: 1fr; gap: 16px; padding: 16px 16px 64px; }
+  nav.toc { position: static; flex-direction: row; flex-wrap: wrap; gap: 6px; }
+  .dday { width: 100%; }
+  nav.toc a { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 14px; }
+  nav.toc a.active { border-color: var(--accent); }
+  .lesson { padding: 20px 18px; }
+  h1 { font-size: 23px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="toc" aria-label="목차">
+    <div class="dday"><b id="dday">D-7</b><span>시험일 11월 25일 (수)</span></div>
+    <a href="#plan" data-id="plan">일정표</a>
+<a href="#sql1" data-id="sql1">SQL ① 기본 조회</a>
+<a href="#sql2" data-id="sql2">SQL ② 집계·GROUP BY</a>
+<a href="#sql3" data-id="sql3">SQL ③ NULL·문자열</a>
+<a href="#sql4" data-id="sql4">SQL ④ JOIN</a>
+<a href="#py1" data-id="py1">파이썬 ① 기초</a>
+<a href="#py2" data-id="py2">파이썬 ② 로그 처리</a>
+<a href="#cheat" data-id="cheat">치트시트</a>
+  </nav>
+  <main>
+    <section id="plan" class="lesson"><h1>코딩테스트 7일 벼락치기 (시험: 11/25 수)</h1>
+<blockquote>
+<p>목표: <strong>SQL Lv.1~2 문제를 혼자 풀 수 있다</strong> + <strong>파이썬 짧은 스크립트를 읽고 조금 고칠 수 있다</strong>
+하루 3~4시간 기준. 설치 필요 없음 → 전부 <strong>프로그래머스 웹사이트</strong>에서 바로 풀 수 있어요.</p>
+</blockquote>
+<h2>공부 방법 (중요)</h2>
+<ol>
+<li>아래 교재 파일을 <strong>10~20분 읽고</strong></li>
+<li>프로그래머스 문제를 <strong>직접 친다</strong> (복붙 금지, 손으로 타이핑)</li>
+<li>15분 고민해도 모르겠으면 → 교재 정답 보고 → <strong>다음 날 다시 풀기</strong></li>
+<li>틀린 문제는 <code>오답노트</code>에 쿼리 한 줄만 적어두기</li>
+</ol>
+<p>프로그래머스 → 코딩테스트 연습 → <strong>SQL 고득점 Kit</strong>
+<a href="https://school.programmers.co.kr/learn/challenges?tab=sql_practice_kit">https://school.programmers.co.kr/learn/challenges?tab=sql_practice_kit</a></p>
+<hr />
+<h2>일정표</h2>
+<table>
+<thead>
+<tr>
+<th>날짜</th>
+<th>주제</th>
+<th>교재</th>
+<th>프로그래머스에서 풀 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>목 11/19</strong></td>
+<td>SQL ① 기본 조회</td>
+<td><a href="#sql1">SQL ① 기본 조회</a></td>
+<td>SELECT 탭: 모든 레코드 조회하기, 역순 정렬하기, 아픈 동물 찾기, 어린 동물 찾기, 동물의 아이디와 이름, 여러 기준으로 정렬하기, 상위 n개 레코드</td>
+</tr>
+<tr>
+<td><strong>금 11/20</strong></td>
+<td>SQL ② 집계·GROUP BY</td>
+<td><a href="#sql2">SQL ② 집계·GROUP BY</a></td>
+<td>SUM,MAX,MIN 탭 전부 (최댓값/최솟값/동물 수/중복 제거하기)  + GROUP BY 탭: 고양이와 개는 몇 마리 있을까, 동명 동물 수 찾기, 입양 시각 구하기(1)</td>
+</tr>
+<tr>
+<td><strong>토 11/21</strong></td>
+<td>SQL ③ NULL + 문자열</td>
+<td><a href="#sql3">SQL ③ NULL·문자열</a></td>
+<td>IS NULL 탭 전부 + String,Date 탭: 루시와 엘라 찾기, 이름에 el이 들어가는 동물 찾기, 중성화 여부 파악하기, DATETIME에서 DATE로 형 변환</td>
+</tr>
+<tr>
+<td><strong>일 11/22</strong></td>
+<td>SQL ④ JOIN</td>
+<td><a href="#sql4">SQL ④ JOIN</a></td>
+<td>JOIN 탭: 없어진 기록 찾기, 있었는데요 없었습니다, 오랜 기간 보호한 동물(1), 보호소에서 중성화한 동물</td>
+</tr>
+<tr>
+<td><strong>월 11/23</strong></td>
+<td>파이썬 기초</td>
+<td><a href="#py1">파이썬 ① 기초</a></td>
+<td>코딩테스트 연습 → <strong>코딩테스트 입문(Lv.0)</strong> 10문제 아무거나 (두 수의 합, 짝수의 합, 배열 뒤집기, 문자열 뒤집기 …)</td>
+</tr>
+<tr>
+<td><strong>화 11/24</strong></td>
+<td>파이썬 로그 처리 + SQL 복습</td>
+<td><a href="#py2">파이썬 ② 로그 처리</a></td>
+<td>오전: 로그 문제 직접 풀기 / 오후: 이번 주 <strong>틀린 SQL 문제 전부 다시</strong> + SQL Kit Lv.2 아무거나 3개</td>
+</tr>
+<tr>
+<td><strong>수 11/25</strong></td>
+<td>🔥 시험</td>
+<td><a href="#cheat">치트시트</a></td>
+<td>시험 1시간 전 치트시트만 훑기. 새 문제 풀지 말기</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>시간이 부족하면 <strong>SQL만</strong> 하세요. 파이썬은 "읽을 줄 아는 정도"면 충분합니다.</p>
+</blockquote>
+<h2>파일 목록</h2>
+<ul>
+<li><code>sql/01_select.md</code> ~ <code>sql/04_join.md</code> : SQL 교재 + 연습문제 + 정답</li>
+<li><code>python/01_basics.md</code>, <code>python/02_log.md</code> : 파이썬 교재 + 연습문제 + 정답</li>
+<li><code>cheatsheet.md</code> : 시험 직전 1장 요약</li>
+<li><code>playground.py</code> : (선택) 내 컴퓨터에 파이썬 깔려 있으면 SQL을 로컬에서 연습 가능 → <code>python playground.py</code></li>
+</ul></section>
+<section id="sql1" class="lesson"><h1>SQL ① 기본 조회 — SELECT / WHERE / ORDER BY / LIMIT</h1>
+<h2>0. SQL이 뭐냐</h2>
+<p>DB = <strong>엑셀 시트(테이블) 여러 개</strong>. SQL = "이 시트에서 이런 줄만 뽑아줘" 라고 말하는 문장.</p>
+<p>이 교재 전체에서 쓰는 예시 테이블 (프로그래머스 문제와 거의 같은 모양):</p>
+<p><strong>ANIMAL_INS</strong> (보호소에 들어온 동물)</p>
+<table>
+<thead>
+<tr>
+<th>ANIMAL_ID</th>
+<th>ANIMAL_TYPE</th>
+<th>DATETIME</th>
+<th>INTAKE_CONDITION</th>
+<th>NAME</th>
+<th>SEX_UPON_INTAKE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A001</td>
+<td>Dog</td>
+<td>2024-01-03 10:00</td>
+<td>Normal</td>
+<td>Lucy</td>
+<td>Intact Female</td>
+</tr>
+<tr>
+<td>A002</td>
+<td>Cat</td>
+<td>2024-01-05 14:20</td>
+<td>Sick</td>
+<td>Ella</td>
+<td>Spayed Female</td>
+</tr>
+<tr>
+<td>A003</td>
+<td>Dog</td>
+<td>2024-02-11 09:10</td>
+<td>Aged</td>
+<td>NULL</td>
+<td>Neutered Male</td>
+</tr>
+<tr>
+<td>A004</td>
+<td>Cat</td>
+<td>2024-02-20 16:45</td>
+<td>Normal</td>
+<td>Max</td>
+<td>Intact Male</td>
+</tr>
+<tr>
+<td>A005</td>
+<td>Dog</td>
+<td>2024-03-01 11:30</td>
+<td>Normal</td>
+<td>Lucy</td>
+<td>Spayed Female</td>
+</tr>
+</tbody>
+</table>
+<h2>1. 문장 뼈대 (순서 외우기!)</h2>
+<pre><code class="language-sql">SELECT   가져올 컬럼
+FROM     테이블
+WHERE    줄 거르는 조건
+ORDER BY 정렬 기준
+LIMIT    몇 개만;
+</code></pre>
+<h2>2. SELECT — 어떤 컬럼?</h2>
+<pre><code class="language-sql">SELECT * FROM ANIMAL_INS;                 -- * = 전부
+SELECT ANIMAL_ID, NAME FROM ANIMAL_INS;   -- 원하는 컬럼만, 쉼표로 구분
+</code></pre>
+<h2>3. WHERE — 어떤 줄?</h2>
+<pre><code class="language-sql">SELECT ANIMAL_ID, NAME FROM ANIMAL_INS
+WHERE INTAKE_CONDITION = 'Sick';          -- 문자는 '작은따옴표'
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>연산자</th>
+<th>뜻</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>=</code> / <code>!=</code> 또는 <code>&lt;&gt;</code></td>
+<td>같다 / 다르다</td>
+<td><code>ANIMAL_TYPE = 'Dog'</code></td>
+</tr>
+<tr>
+<td><code>&gt;</code> <code>&lt;</code> <code>&gt;=</code> <code>&lt;=</code></td>
+<td>크기 비교</td>
+<td><code>PRICE &gt;= 10000</code></td>
+</tr>
+<tr>
+<td><code>AND</code> / <code>OR</code></td>
+<td>그리고 / 또는</td>
+<td><code>TYPE='Dog' AND NAME='Lucy'</code></td>
+</tr>
+<tr>
+<td><code>IN (...)</code></td>
+<td>목록 중 하나</td>
+<td><code>NAME IN ('Lucy','Ella')</code></td>
+</tr>
+<tr>
+<td><code>BETWEEN a AND b</code></td>
+<td>a 이상 b 이하</td>
+<td><code>AGE BETWEEN 10 AND 20</code></td>
+</tr>
+<tr>
+<td><code>LIKE '%el%'</code></td>
+<td>글자 포함</td>
+<td><code>%</code> = 아무 글자 여러 개</td>
+</tr>
+</tbody>
+</table>
+<p>⚠️ <code>OR</code> 와 <code>AND</code> 섞으면 괄호! <code>WHERE (A OR B) AND C</code></p>
+<h2>4. ORDER BY — 정렬</h2>
+<pre><code class="language-sql">ORDER BY ANIMAL_ID            -- 오름차순(기본, ASC)
+ORDER BY DATETIME DESC        -- 내림차순 (최신순)
+ORDER BY NAME, DATETIME DESC  -- 이름순, 이름 같으면 최신순
+</code></pre>
+<h2>5. LIMIT — 위에서 N개만 (MySQL)</h2>
+<pre><code class="language-sql">SELECT NAME FROM ANIMAL_INS ORDER BY DATETIME LIMIT 1;   -- 가장 먼저 들어온 동물
+</code></pre>
+<blockquote>
+<p>Oracle 선택 시엔 LIMIT이 안 됨. <strong>시험에서 언어 고를 수 있으면 MySQL 고르세요.</strong></p>
+</blockquote>
+<h2>6. 별칭 AS</h2>
+<pre><code class="language-sql">SELECT ANIMAL_ID AS 아이디 FROM ANIMAL_INS;
+</code></pre>
+<hr />
+<h2>✍️ 연습문제 (위 테이블 기준)</h2>
+<ol>
+<li>모든 동물의 이름과 보호 시작일을 ANIMAL_ID 역순으로 조회</li>
+<li>아픈(Sick) 동물의 ID와 이름을 ID 순으로</li>
+<li>강아지(Dog) 중 Normal 상태인 동물의 ID</li>
+<li>이름이 Lucy 또는 Ella인 동물의 ID, 이름 (ID 순)</li>
+<li>가장 늦게 들어온 동물 1마리의 이름</li>
+</ol>
+<details>
+<summary>정답 보기</summary>
+<pre><code class="language-sql">-- 1
+SELECT NAME, DATETIME FROM ANIMAL_INS ORDER BY ANIMAL_ID DESC;
+-- 2
+SELECT ANIMAL_ID, NAME FROM ANIMAL_INS WHERE INTAKE_CONDITION = 'Sick' ORDER BY ANIMAL_ID;
+-- 3
+SELECT ANIMAL_ID FROM ANIMAL_INS WHERE ANIMAL_TYPE = 'Dog' AND INTAKE_CONDITION = 'Normal';
+-- 4
+SELECT ANIMAL_ID, NAME FROM ANIMAL_INS WHERE NAME IN ('Lucy', 'Ella') ORDER BY ANIMAL_ID;
+-- 5
+SELECT NAME FROM ANIMAL_INS ORDER BY DATETIME DESC LIMIT 1;
+</code></pre>
+</details></section>
+<section id="sql2" class="lesson"><h1>SQL ② 집계 — COUNT / SUM / MAX / MIN / AVG / GROUP BY / HAVING</h1>
+<p>(예시 테이블은 <a href="#sql1">SQL ① 기본 조회</a>의 ANIMAL_INS)</p>
+<h2>1. 집계 함수 = 여러 줄 → 숫자 하나</h2>
+<pre><code class="language-sql">SELECT COUNT(*) FROM ANIMAL_INS;             -- 전체 줄 수 → 5
+SELECT COUNT(NAME) FROM ANIMAL_INS;          -- NAME이 NULL 아닌 줄 수 → 4
+SELECT COUNT(DISTINCT NAME) FROM ANIMAL_INS; -- 중복 뺀 이름 수 → 3 (Lucy, Ella, Max)
+SELECT MAX(DATETIME) FROM ANIMAL_INS;        -- 가장 최근
+SELECT MIN(DATETIME) FROM ANIMAL_INS;        -- 가장 옛날
+SELECT SUM(PRICE), AVG(PRICE) FROM ...;      -- 합계, 평균
+SELECT ROUND(AVG(PRICE), 0) FROM ...;        -- 반올림 (소수 0자리)
+</code></pre>
+<p>⭐ <code>COUNT(*)</code> 는 NULL 포함, <code>COUNT(컬럼)</code> 은 NULL 제외. 시험 단골.</p>
+<h2>2. GROUP BY = "~별로" 묶어서 집계</h2>
+<p>"동물 <strong>종류별</strong> 몇 마리?"</p>
+<pre><code class="language-sql">SELECT ANIMAL_TYPE, COUNT(*) AS count
+FROM ANIMAL_INS
+GROUP BY ANIMAL_TYPE
+ORDER BY ANIMAL_TYPE;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>ANIMAL_TYPE</th>
+<th>count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cat</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Dog</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+<p>📌 규칙: <strong>GROUP BY 쓰면 SELECT에는 "묶은 컬럼 + 집계함수"만</strong> 쓸 수 있다.</p>
+<h2>3. HAVING = 묶은 <em>후에</em> 거르기</h2>
+<ul>
+<li><code>WHERE</code> : 묶기 <strong>전</strong> 줄을 거름</li>
+<li><code>HAVING</code> : 묶은 <strong>후</strong> 그룹을 거름 (집계함수 조건은 여기!)</li>
+</ul>
+<p>⭐ <strong>중복 찾기</strong> (공고의 "데이터 검증"이 바로 이거):</p>
+<pre><code class="language-sql">SELECT NAME, COUNT(*) AS COUNT
+FROM ANIMAL_INS
+WHERE NAME IS NOT NULL       -- 묶기 전: 이름 없는 건 빼고
+GROUP BY NAME
+HAVING COUNT(*) &gt;= 2         -- 묶은 후: 2번 이상 나온 이름만
+ORDER BY NAME;
+</code></pre>
+<p>→ <code>Lucy | 2</code></p>
+<h2>4. 전체 실행 순서 (이해하면 안 헷갈림)</h2>
+<pre><code>FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT
+</code></pre>
+<h2>5. 날짜에서 "시간/월" 뽑아서 묶기 (MySQL)</h2>
+<pre><code class="language-sql">SELECT HOUR(DATETIME) AS HOUR, COUNT(*) AS COUNT
+FROM ANIMAL_OUTS
+WHERE HOUR(DATETIME) BETWEEN 9 AND 19
+GROUP BY HOUR(DATETIME)
+ORDER BY HOUR;
+</code></pre>
+<p><code>YEAR()</code>, <code>MONTH()</code>, <code>DAY()</code>, <code>HOUR()</code> 다 같은 방식.</p>
+<hr />
+<h2>✍️ 연습문제</h2>
+<ol>
+<li>동물이 총 몇 마리인지</li>
+<li>이름 종류가 몇 개인지 (NULL·중복 제외)</li>
+<li>고양이·개 각각 몇 마리인지 (Cat이 먼저)</li>
+<li>두 번 이상 쓰인 이름과 횟수 (이름순)</li>
+<li>상태(INTAKE_CONDITION)별 마릿수 중 2마리 이상인 상태만</li>
+<li>(응용) 주문 테이블 <code>ORDERS(ORDER_ID, USER_ID, AMOUNT)</code>에서 회원별 총 주문금액, 큰 순으로</li>
+</ol>
+<details>
+<summary>정답 보기</summary>
+<pre><code class="language-sql">-- 1
+SELECT COUNT(*) FROM ANIMAL_INS;
+-- 2
+SELECT COUNT(DISTINCT NAME) FROM ANIMAL_INS;
+-- 3
+SELECT ANIMAL_TYPE, COUNT(*) AS count FROM ANIMAL_INS GROUP BY ANIMAL_TYPE ORDER BY ANIMAL_TYPE;
+-- 4
+SELECT NAME, COUNT(*) AS COUNT FROM ANIMAL_INS
+WHERE NAME IS NOT NULL GROUP BY NAME HAVING COUNT(*) &gt;= 2 ORDER BY NAME;
+-- 5
+SELECT INTAKE_CONDITION, COUNT(*) FROM ANIMAL_INS
+GROUP BY INTAKE_CONDITION HAVING COUNT(*) &gt;= 2;
+-- 6
+SELECT USER_ID, SUM(AMOUNT) AS TOTAL FROM ORDERS
+GROUP BY USER_ID ORDER BY TOTAL DESC;
+</code></pre>
+</details></section>
+<section id="sql3" class="lesson"><h1>SQL ③ NULL 처리 + 문자열·날짜</h1>
+<h2>1. NULL = "값이 비어 있음" (0도 아니고 '' 도 아님)</h2>
+<p>⚠️ <strong><code>= NULL</code> 은 절대 안 됨!</strong> 항상 <code>IS NULL</code> / <code>IS NOT NULL</code></p>
+<pre><code class="language-sql">SELECT ANIMAL_ID FROM ANIMAL_INS WHERE NAME IS NULL;       -- 이름 없는 동물
+SELECT ANIMAL_ID FROM ANIMAL_INS WHERE NAME IS NOT NULL;   -- 이름 있는 동물
+</code></pre>
+<h2>2. NULL을 다른 값으로 바꿔서 출력</h2>
+<pre><code class="language-sql">-- MySQL
+SELECT ANIMAL_TYPE, IFNULL(NAME, 'No name') AS NAME FROM ANIMAL_INS;
+-- 어디서나 되는 표준 함수
+SELECT ANIMAL_TYPE, COALESCE(NAME, 'No name') AS NAME FROM ANIMAL_INS;
+</code></pre>
+<h2>3. 조건에 따라 다른 값 — CASE WHEN (중요!)</h2>
+<pre><code class="language-sql">SELECT ANIMAL_ID, NAME,
+       CASE
+         WHEN SEX_UPON_INTAKE LIKE '%Neutered%' OR SEX_UPON_INTAKE LIKE '%Spayed%' THEN 'O'
+         ELSE 'X'
+       END AS 중성화
+FROM ANIMAL_INS
+ORDER BY ANIMAL_ID;
+</code></pre>
+<p>MySQL 간단 버전: <code>IF(조건, 참일때, 거짓일때)</code></p>
+<h2>4. 문자열 검색 LIKE</h2>
+<table>
+<thead>
+<tr>
+<th>패턴</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>'el%'</code></td>
+<td>el로 <strong>시작</strong></td>
+</tr>
+<tr>
+<td><code>'%el'</code></td>
+<td>el로 <strong>끝</strong></td>
+</tr>
+<tr>
+<td><code>'%el%'</code></td>
+<td>el <strong>포함</strong></td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sql">SELECT ANIMAL_ID, NAME FROM ANIMAL_INS
+WHERE ANIMAL_TYPE = 'Dog' AND NAME LIKE '%el%'
+ORDER BY NAME;
+</code></pre>
+<p>(MySQL은 LIKE가 대소문자 구분 안 함. 구분하려면 <code>LOWER(NAME) LIKE '%el%'</code>)</p>
+<h2>5. 자주 쓰는 문자열 함수</h2>
+<pre><code class="language-sql">LENGTH('hello')            -- 5
+UPPER(NAME), LOWER(NAME)   -- 대/소문자
+SUBSTRING('ABCDE', 2, 3)   -- 'BCD' (2번째부터 3글자)
+LEFT(NAME, 2)              -- 앞 2글자
+CONCAT(A, '-', B)          -- 이어붙이기
+REPLACE(PHONE, '-', '')    -- 바꾸기
+TRIM('  ab  ')             -- 앞뒤 공백 제거
+</code></pre>
+<h2>6. 날짜 형식 (MySQL)</h2>
+<pre><code class="language-sql">DATE_FORMAT(DATETIME, '%Y-%m-%d')   -- 2024-01-03
+DATE(DATETIME)                       -- 날짜만
+WHERE DATETIME &gt;= '2024-02-01' AND DATETIME &lt; '2024-03-01'   -- 2월 데이터
+WHERE YEAR(DATETIME) = 2024 AND MONTH(DATETIME) = 2           -- 같은 뜻
+DATEDIFF(끝날짜, 시작날짜)           -- 며칠 차이
+</code></pre>
+<p><code>%Y</code>=4자리 연도, <code>%m</code>=월, <code>%d</code>=일, <code>%H</code>=시</p>
+<hr />
+<h2>✍️ 연습문제</h2>
+<ol>
+<li>이름이 없는 동물의 ID (ID 순)</li>
+<li>이름이 없으면 'No name'으로 바꿔 ANIMAL_TYPE, NAME, SEX_UPON_INTAKE 출력 (ID 순)</li>
+<li>이름이 'Lucy', 'Ella', 'Max' 중 하나인 동물 ID, 이름</li>
+<li>이름에 'el' 들어가는 동물의 ID, 이름 (이름순)</li>
+<li>들어온 날짜를 <code>2024-01-03</code> 형식으로 ID와 함께 출력</li>
+<li>회원 테이블 <code>USERS(USER_ID, AGE)</code>에서 나이 정보 없는 회원 수</li>
+</ol>
+<details>
+<summary>정답 보기</summary>
+<pre><code class="language-sql">-- 1
+SELECT ANIMAL_ID FROM ANIMAL_INS WHERE NAME IS NULL ORDER BY ANIMAL_ID;
+-- 2
+SELECT ANIMAL_TYPE, IFNULL(NAME, 'No name') AS NAME, SEX_UPON_INTAKE
+FROM ANIMAL_INS ORDER BY ANIMAL_ID;
+-- 3
+SELECT ANIMAL_ID, NAME FROM ANIMAL_INS WHERE NAME IN ('Lucy', 'Ella', 'Max');
+-- 4
+SELECT ANIMAL_ID, NAME FROM ANIMAL_INS
+WHERE NAME LIKE '%el%' ORDER BY NAME;
+-- 5
+SELECT ANIMAL_ID, DATE_FORMAT(DATETIME, '%Y-%m-%d') AS 날짜 FROM ANIMAL_INS ORDER BY ANIMAL_ID;
+-- 6
+SELECT COUNT(*) AS USERS FROM USERS WHERE AGE IS NULL;
+</code></pre>
+</details></section>
+<section id="sql4" class="lesson"><h1>SQL ④ JOIN — 테이블 2개 붙이기</h1>
+<p><strong>ANIMAL_INS</strong> (들어온 기록)</p>
+<table>
+<thead>
+<tr>
+<th>ANIMAL_ID</th>
+<th>NAME</th>
+<th>DATETIME</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A001</td>
+<td>Lucy</td>
+<td>2024-01-03</td>
+</tr>
+<tr>
+<td>A002</td>
+<td>Ella</td>
+<td>2024-01-05</td>
+</tr>
+<tr>
+<td>A003</td>
+<td>NULL</td>
+<td>2024-02-11</td>
+</tr>
+</tbody>
+</table>
+<p><strong>ANIMAL_OUTS</strong> (입양 나간 기록)</p>
+<table>
+<thead>
+<tr>
+<th>ANIMAL_ID</th>
+<th>NAME</th>
+<th>DATETIME</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A001</td>
+<td>Lucy</td>
+<td>2024-01-10</td>
+</tr>
+<tr>
+<td>A003</td>
+<td>NULL</td>
+<td>2024-02-01</td>
+</tr>
+<tr>
+<td>A009</td>
+<td>Rex</td>
+<td>2024-03-03</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>A002 = 들어왔는데 아직 안 나감</li>
+<li>A009 = 나간 기록만 있음 (들어온 기록 <strong>누락</strong> → 데이터 오류!)</li>
+<li>A003 = 나간 날이 들어온 날보다 <strong>빠름</strong> (데이터 오류!)</li>
+</ul>
+<h2>1. INNER JOIN — 양쪽에 다 있는 것만</h2>
+<pre><code class="language-sql">SELECT I.ANIMAL_ID, I.NAME, I.DATETIME AS 입소, O.DATETIME AS 입양
+FROM ANIMAL_INS I
+INNER JOIN ANIMAL_OUTS O ON I.ANIMAL_ID = O.ANIMAL_ID;
+</code></pre>
+<p>→ A001, A003 만 나옴. (<code>I</code>, <code>O</code> 는 테이블 별명. 컬럼 이름 겹칠 때 꼭 <code>I.</code> <code>O.</code> 붙이기)</p>
+<h2>2. LEFT JOIN — 왼쪽은 전부 + 오른쪽 짝 없으면 NULL</h2>
+<pre><code class="language-sql">SELECT I.ANIMAL_ID, O.ANIMAL_ID
+FROM ANIMAL_INS I
+LEFT JOIN ANIMAL_OUTS O ON I.ANIMAL_ID = O.ANIMAL_ID;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>I.ANIMAL_ID</th>
+<th>O.ANIMAL_ID</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A001</td>
+<td>A001</td>
+</tr>
+<tr>
+<td>A002</td>
+<td><strong>NULL</strong></td>
+</tr>
+<tr>
+<td>A003</td>
+<td>A003</td>
+</tr>
+</tbody>
+</table>
+<h2>3. ⭐ 공식: "A에는 있는데 B에는 없는 것" = LEFT JOIN + IS NULL</h2>
+<p>데이터 검증 문제에서 <strong>제일 많이 나오는 패턴</strong>.</p>
+<pre><code class="language-sql">-- 들어왔는데 아직 입양 안 간 동물
+SELECT I.ANIMAL_ID, I.NAME
+FROM ANIMAL_INS I
+LEFT JOIN ANIMAL_OUTS O ON I.ANIMAL_ID = O.ANIMAL_ID
+WHERE O.ANIMAL_ID IS NULL;              -- → A002
+
+-- 입양 기록은 있는데 입소 기록이 없는 (누락된) 동물
+SELECT O.ANIMAL_ID, O.NAME
+FROM ANIMAL_OUTS O
+LEFT JOIN ANIMAL_INS I ON O.ANIMAL_ID = I.ANIMAL_ID
+WHERE I.ANIMAL_ID IS NULL               -- → A009
+ORDER BY O.ANIMAL_ID;
+</code></pre>
+<p>👉 <strong>기준이 되는 테이블(전부 보고 싶은 쪽)을 FROM 바로 뒤(왼쪽)에!</strong></p>
+<h2>4. JOIN + 조건 비교 (잘못된 데이터 찾기)</h2>
+<pre><code class="language-sql">-- 입양일이 입소일보다 빠른 이상한 데이터
+SELECT I.ANIMAL_ID, I.NAME
+FROM ANIMAL_INS I
+JOIN ANIMAL_OUTS O ON I.ANIMAL_ID = O.ANIMAL_ID
+WHERE O.DATETIME &lt; I.DATETIME
+ORDER BY I.DATETIME;                    -- → A003
+</code></pre>
+<h2>5. JOIN + GROUP BY (실무형)</h2>
+<pre><code class="language-sql">-- USERS(USER_ID, NAME), ORDERS(ORDER_ID, USER_ID, AMOUNT)
+-- 회원 이름별 총 주문금액 (주문 없는 회원도 0으로)
+SELECT U.NAME, IFNULL(SUM(O.AMOUNT), 0) AS TOTAL
+FROM USERS U
+LEFT JOIN ORDERS O ON U.USER_ID = O.USER_ID
+GROUP BY U.USER_ID, U.NAME
+ORDER BY TOTAL DESC;
+</code></pre>
+<hr />
+<h2>✍️ 연습문제</h2>
+<ol>
+<li>입소·입양 기록이 둘 다 있는 동물의 ID와 이름</li>
+<li>아직 입양 안 간 동물 중 가장 오래된 1마리 이름 (<code>ORDER BY I.DATETIME LIMIT 1</code>)</li>
+<li>입소 기록이 없는 동물의 ID, 이름 (ID 순)</li>
+<li>입양일이 입소일보다 빠른 동물의 ID, 이름</li>
+<li>(응용) 주문이 한 번도 없는 회원 이름</li>
+</ol>
+<details>
+<summary>정답 보기</summary>
+<pre><code class="language-sql">-- 1
+SELECT I.ANIMAL_ID, I.NAME FROM ANIMAL_INS I
+JOIN ANIMAL_OUTS O ON I.ANIMAL_ID = O.ANIMAL_ID;
+-- 2
+SELECT I.NAME FROM ANIMAL_INS I
+LEFT JOIN ANIMAL_OUTS O ON I.ANIMAL_ID = O.ANIMAL_ID
+WHERE O.ANIMAL_ID IS NULL ORDER BY I.DATETIME LIMIT 1;
+-- 3
+SELECT O.ANIMAL_ID, O.NAME FROM ANIMAL_OUTS O
+LEFT JOIN ANIMAL_INS I ON O.ANIMAL_ID = I.ANIMAL_ID
+WHERE I.ANIMAL_ID IS NULL ORDER BY O.ANIMAL_ID;
+-- 4
+SELECT I.ANIMAL_ID, I.NAME FROM ANIMAL_INS I
+JOIN ANIMAL_OUTS O ON I.ANIMAL_ID = O.ANIMAL_ID
+WHERE O.DATETIME &lt; I.DATETIME;
+-- 5
+SELECT U.NAME FROM USERS U
+LEFT JOIN ORDERS O ON U.USER_ID = O.USER_ID
+WHERE O.ORDER_ID IS NULL;
+</code></pre>
+</details></section>
+<section id="py1" class="lesson"><h1>파이썬 ① 기초 — 변수 / if / for / 리스트 / 딕셔너리</h1>
+<blockquote>
+<p>목표는 "알고리즘 잘하기"가 아니라 <strong>남이 짠 짧은 코드를 읽고 한두 줄 고치기</strong>.
+연습은 프로그래머스 아무 문제 창에서 언어를 Python3로 놓고 치면 됨.</p>
+</blockquote>
+<h2>1. 변수와 출력</h2>
+<pre><code class="language-python">name = &quot;Lucy&quot;        # 문자열
+age = 3              # 정수
+price = 9.5          # 실수
+is_sick = True       # 참/거짓
+print(name, age)     # Lucy 3
+print(f&quot;{name}는 {age}살&quot;)   # f-문자열: Lucy는 3살
+</code></pre>
+<h2>2. if 문 (들여쓰기 4칸이 문법이다!)</h2>
+<pre><code class="language-python">if age &gt;= 10:
+    print(&quot;노견&quot;)
+elif age &gt;= 3:
+    print(&quot;성견&quot;)
+else:
+    print(&quot;강아지&quot;)
+</code></pre>
+<p>비교: <code>==</code> 같다, <code>!=</code> 다르다, <code>and</code>, <code>or</code>, <code>not</code>, <code>in</code></p>
+<h2>3. 리스트 list — 순서 있는 묶음</h2>
+<pre><code class="language-python">nums = [10, 20, 30]
+nums[0]          # 10  (0부터 셈!)
+nums[-1]         # 30  (맨 뒤)
+nums[0:2]        # [10, 20]  (0 이상 2 미만)
+nums.append(40)  # 뒤에 추가
+len(nums)        # 4
+sum(nums), max(nums), min(nums)
+sorted(nums, reverse=True)   # 큰 순 정렬된 새 리스트
+30 in nums       # True
+</code></pre>
+<h2>4. for 문 — 하나씩 꺼내기</h2>
+<pre><code class="language-python">for n in nums:
+    print(n)
+
+for i in range(5):        # 0,1,2,3,4
+    print(i)
+
+total = 0
+for n in nums:
+    if n % 2 == 0:        # 짝수면 (% = 나머지)
+        total += n
+print(total)
+</code></pre>
+<p>한 줄 버전(리스트 컴프리헨션) — 읽을 줄만 알면 됨:</p>
+<pre><code class="language-python">evens = [n for n in nums if n % 2 == 0]
+</code></pre>
+<h2>5. 딕셔너리 dict — 이름표(key) : 값(value)</h2>
+<pre><code class="language-python">user = {&quot;id&quot;: &quot;A001&quot;, &quot;name&quot;: &quot;Lucy&quot;, &quot;age&quot;: 3}
+user[&quot;name&quot;]              # 'Lucy'
+user[&quot;age&quot;] = 4           # 수정
+user.get(&quot;email&quot;, &quot;없음&quot;)  # 키 없으면 기본값 → '없음'
+for key, value in user.items():
+    print(key, value)
+</code></pre>
+<p>⭐ <strong>세기(count) 패턴 — SQL의 GROUP BY + COUNT 와 같음</strong></p>
+<pre><code class="language-python">animals = [&quot;Dog&quot;, &quot;Cat&quot;, &quot;Dog&quot;, &quot;Dog&quot;]
+count = {}
+for a in animals:
+    count[a] = count.get(a, 0) + 1
+print(count)    # {'Dog': 3, 'Cat': 1}
+</code></pre>
+<h2>6. 함수</h2>
+<pre><code class="language-python">def solution(a, b):
+    return a + b
+
+print(solution(1, 2))   # 3
+</code></pre>
+<p>프로그래머스는 <code>def solution(...)</code> 안을 채우고 <code>return</code> 하는 방식.</p>
+<hr />
+<h2>✍️ 연습문제</h2>
+<ol>
+<li><code>nums = [3, 8, 1, 9, 4]</code> 의 합과 최댓값 출력</li>
+<li>위 리스트에서 5보다 큰 수만 새 리스트로</li>
+<li><code>words = ["apple", "kiwi", "banana"]</code> 에서 글자 수가 5 이상인 단어 개수</li>
+<li><code>scores = {"kim": 80, "lee": 95, "park": 70}</code> 에서 80점 이상인 사람 이름 출력</li>
+<li><code>["a","b","a","c","a"]</code> 각 글자가 몇 번 나왔는지 딕셔너리로</li>
+<li>🐞 버그 고치기: 아래 코드는 평균을 구하려는데 틀렸다. 고쳐라</li>
+</ol>
+<pre><code class="language-python">nums = [10, 20, 30]
+total = 0
+for n in nums:
+total += n
+print(total / 2)
+</code></pre>
+<details>
+<summary>정답 보기</summary>
+<pre><code class="language-python"># 1
+nums = [3, 8, 1, 9, 4]
+print(sum(nums), max(nums))
+# 2
+big = [n for n in nums if n &gt; 5]
+# 3
+words = [&quot;apple&quot;, &quot;kiwi&quot;, &quot;banana&quot;]
+cnt = 0
+for w in words:
+    if len(w) &gt;= 5:
+        cnt += 1
+print(cnt)   # 2
+# 4
+scores = {&quot;kim&quot;: 80, &quot;lee&quot;: 95, &quot;park&quot;: 70}
+for name, s in scores.items():
+    if s &gt;= 80:
+        print(name)
+# 5
+count = {}
+for ch in [&quot;a&quot;,&quot;b&quot;,&quot;a&quot;,&quot;c&quot;,&quot;a&quot;]:
+    count[ch] = count.get(ch, 0) + 1
+# 6  (들여쓰기 빠짐 + 2가 아니라 len(nums)로 나눠야 함)
+nums = [10, 20, 30]
+total = 0
+for n in nums:
+    total += n
+print(total / len(nums))
+</code></pre>
+</details></section>
+<section id="py2" class="lesson"><h1>파이썬 ② 로그·데이터 처리 — split / strip / 파일 읽기</h1>
+<h2>1. 문자열 다루기 핵심 5개</h2>
+<pre><code class="language-python">line = &quot;  2024-11-25 10:03:12 ERROR user=kim msg=timeout \n&quot;
+
+line.strip()              # 앞뒤 공백·줄바꿈 제거
+line.strip().split()      # 공백 기준 자르기 → 리스트
+# ['2024-11-25', '10:03:12', 'ERROR', 'user=kim', 'msg=timeout']
+
+&quot;a,b,c&quot;.split(&quot;,&quot;)        # ['a', 'b', 'c']  (쉼표 기준)
+&quot;user=kim&quot;.split(&quot;=&quot;)     # ['user', 'kim']
+&quot;ERROR&quot; in line           # True (포함 여부)
+line.replace(&quot;ERROR&quot;, &quot;E&quot;)
+&quot;,&quot;.join([&quot;a&quot;, &quot;b&quot;])      # 'a,b'  (split의 반대)
+&quot;Hello&quot;.lower(), &quot;Hello&quot;.upper()
+line.startswith(&quot;  2024&quot;) # True
+</code></pre>
+<h2>2. 로그 한 줄 → 쪼개서 쓰기 (가장 흔한 패턴)</h2>
+<pre><code class="language-python">parts = line.strip().split()
+date, time, level = parts[0], parts[1], parts[2]
+user = parts[3].split(&quot;=&quot;)[1]     # 'kim'
+</code></pre>
+<h2>3. 여러 줄 로그 처리</h2>
+<pre><code class="language-python">logs = [
+    &quot;2024-11-25 10:00:01 INFO user=kim msg=login&quot;,
+    &quot;2024-11-25 10:00:05 ERROR user=lee msg=timeout&quot;,
+    &quot;2024-11-25 10:01:10 ERROR user=kim msg=db_fail&quot;,
+    &quot;2024-11-25 10:02:00 INFO user=park msg=login&quot;,
+    &quot;&quot;,
+]
+
+error_count = 0
+level_count = {}
+for line in logs:
+    line = line.strip()
+    if not line:                  # 빈 줄 건너뛰기
+        continue
+    parts = line.split()
+    level = parts[2]
+    level_count[level] = level_count.get(level, 0) + 1
+    if level == &quot;ERROR&quot;:
+        error_count += 1
+
+print(error_count)    # 2
+print(level_count)    # {'INFO': 2, 'ERROR': 2}
+</code></pre>
+<h2>4. 파일에서 읽기 (실무 스크립트에 꼭 나옴 — 읽을 줄만)</h2>
+<pre><code class="language-python">with open(&quot;app.log&quot;, encoding=&quot;utf-8&quot;) as f:
+    for line in f:
+        line = line.strip()
+        ...
+</code></pre>
+<h2>5. CSV 데이터 다루기</h2>
+<pre><code class="language-python">rows = [
+    &quot;id,name,amount&quot;,
+    &quot;1,kim,3000&quot;,
+    &quot;2,lee,&quot;,          # 금액 누락!
+    &quot;3,kim,5000&quot;,
+]
+total = {}
+for row in rows[1:]:              # 첫 줄(헤더) 건너뛰기
+    id_, name, amount = row.split(&quot;,&quot;)
+    if amount == &quot;&quot;:              # 빈 값 = SQL의 NULL 처리
+        continue
+    total[name] = total.get(name, 0) + int(amount)   # 문자 → 숫자 int()
+print(total)   # {'kim': 8000}
+</code></pre>
+<p>⚠️ split 결과는 <strong>전부 문자열</strong>. 숫자 계산하려면 <code>int()</code> / <code>float()</code></p>
+<hr />
+<h2>✍️ 연습문제 (위 <code>logs</code> 사용)</h2>
+<ol>
+<li>ERROR 줄만 골라서 시간(<code>10:00:05</code>)만 출력</li>
+<li>사용자별 로그 개수 딕셔너리 <code>{'kim': 2, 'lee': 1, 'park': 1}</code></li>
+<li>ERROR를 낸 사용자 이름을 중복 없이 리스트로</li>
+<li>msg 값만 모아 리스트로 <code>['login', 'timeout', ...]</code></li>
+<li>🐞 버그 고치기: 아래 코드는 금액 합계를 구하려는데 에러가 난다</li>
+</ol>
+<pre><code class="language-python">data = [&quot;kim,3000&quot;, &quot;lee,2000&quot;]
+total = 0
+for d in data:
+    name, amount = d.split(&quot;,&quot;)
+    total += amount
+print(total)
+</code></pre>
+<details>
+<summary>정답 보기</summary>
+<pre><code class="language-python"># 1
+for line in logs:
+    parts = line.split()
+    if len(parts) &gt;= 3 and parts[2] == &quot;ERROR&quot;:
+        print(parts[1])
+# 2
+users = {}
+for line in logs:
+    if not line.strip():
+        continue
+    user = line.split()[3].split(&quot;=&quot;)[1]
+    users[user] = users.get(user, 0) + 1
+# 3
+err_users = []
+for line in logs:
+    parts = line.split()
+    if parts and parts[2] == &quot;ERROR&quot;:
+        u = parts[3].split(&quot;=&quot;)[1]
+        if u not in err_users:
+            err_users.append(u)
+# (또는 set 사용: list(set(...)))
+# 4
+msgs = [line.split()[4].split(&quot;=&quot;)[1] for line in logs if line.strip()]
+# 5  amount가 문자열이라 숫자와 더할 수 없음 → int()
+total += int(amount)
+</code></pre>
+</details></section>
+<section id="cheat" class="lesson"><h1>🔥 시험 직전 치트시트</h1>
+<h2>SQL</h2>
+<pre><code class="language-sql">SELECT 컬럼 FROM 테이블 WHERE 조건 GROUP BY 묶을것 HAVING 집계조건 ORDER BY 정렬 [DESC] LIMIT n;
+-- 실행순서: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>하고 싶은 것</th>
+<th>쓰는 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>조건 여러 개</td>
+<td><code>AND</code> / <code>OR</code> (섞으면 괄호)</td>
+</tr>
+<tr>
+<td>목록 중 하나</td>
+<td><code>IN ('a','b')</code></td>
+</tr>
+<tr>
+<td>글자 포함</td>
+<td><code>LIKE '%el%'</code></td>
+</tr>
+<tr>
+<td>비어 있는 값</td>
+<td><code>IS NULL</code> / <code>IS NOT NULL</code> (❌ <code>= NULL</code>)</td>
+</tr>
+<tr>
+<td>NULL 대신 다른 값</td>
+<td><code>IFNULL(col, '대체')</code> / <code>COALESCE</code></td>
+</tr>
+<tr>
+<td>개수</td>
+<td><code>COUNT(*)</code>(NULL 포함) / <code>COUNT(col)</code>(NULL 제외) / <code>COUNT(DISTINCT col)</code></td>
+</tr>
+<tr>
+<td>~별로</td>
+<td><code>GROUP BY</code> (SELECT엔 묶은 컬럼 + 집계함수만)</td>
+</tr>
+<tr>
+<td>집계 결과로 거르기</td>
+<td><code>HAVING COUNT(*) &gt;= 2</code></td>
+</tr>
+<tr>
+<td><strong>중복 찾기</strong></td>
+<td><code>GROUP BY col HAVING COUNT(*) &gt; 1</code></td>
+</tr>
+<tr>
+<td>둘 다 있는 것</td>
+<td><code>A JOIN B ON A.id = B.id</code></td>
+</tr>
+<tr>
+<td><strong>A엔 있고 B엔 없음</strong></td>
+<td><code>A LEFT JOIN B ON A.id=B.id WHERE B.id IS NULL</code></td>
+</tr>
+<tr>
+<td>조건별 값</td>
+<td><code>CASE WHEN 조건 THEN 'O' ELSE 'X' END</code></td>
+</tr>
+<tr>
+<td>날짜 형식</td>
+<td><code>DATE_FORMAT(dt, '%Y-%m-%d')</code>, <code>YEAR()</code>, <code>MONTH()</code>, <code>HOUR()</code></td>
+</tr>
+<tr>
+<td>반올림</td>
+<td><code>ROUND(AVG(x), 0)</code></td>
+</tr>
+</tbody>
+</table>
+<p>✅ 제출 전 체크: 컬럼 <strong>순서·이름(AS)</strong> 문제와 같나? <strong>ORDER BY</strong> 빠뜨리지 않았나? 문자열 '작은따옴표'?</p>
+<h2>Python</h2>
+<pre><code class="language-python">s.strip()  s.split()  s.split(&quot;,&quot;)  &quot;x&quot; in s  int(s)  len(x)
+lst.append(x)  sum(lst)  max(lst)  sorted(lst, reverse=True)  lst[0]  lst[-1]  lst[1:]
+d.get(k, 0)  d.items()  for k, v in d.items():
+cnt[k] = cnt.get(k, 0) + 1          # 세기
+for line in lines:
+    line = line.strip()
+    if not line: continue           # 빈 줄 건너뛰기
+</code></pre>
+<p>🐞 자주 나오는 버그: 들여쓰기 / <code>int()</code> 안 해서 문자+숫자 / 인덱스 0부터 / <code>=</code> vs <code>==</code></p>
+<h2>멘탈</h2>
+<ul>
+<li>처음 보는 문제 → 일단 <code>SELECT * FROM 테이블</code> 로 데이터 모양부터 확인</li>
+<li>한 번에 다 쓰지 말고 <strong>WHERE → GROUP BY → ORDER BY 순으로 한 줄씩 붙이며</strong> 실행</li>
+<li>부분 점수 있으면 다 못 풀어도 끝까지 제출</li>
+</ul></section>
+  </main>
+</div>
+<script>
+// 표가 화면보다 넓으면 가로 스크롤
+document.querySelectorAll("table").forEach(t => {
+  const box = document.createElement("div"); box.className = "tbl";
+  t.parentNode.insertBefore(box, t); box.appendChild(t);
+});
+// 코드 복사 버튼
+document.querySelectorAll("pre").forEach(pre => {
+  const b = document.createElement("button");
+  b.className = "copy"; b.type = "button"; b.textContent = "복사";
+  b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(pre.querySelector("code").innerText); b.textContent = "복사됨"; }
+    catch (e) { b.textContent = "직접 드래그해서 복사"; }
+    setTimeout(() => (b.textContent = "복사"), 1500);
+  });
+  pre.appendChild(b);
+});
+// D-day
+(function () {
+  const exam = new Date(2026, 10, 25), now = new Date();
+  now.setHours(0, 0, 0, 0);
+  const d = Math.round((exam - now) / 86400000);
+  document.getElementById("dday").textContent = d > 0 ? "D-" + d : d === 0 ? "D-DAY" : "시험 끝!";
+})();
+// 진도 체크 (이 브라우저에만 저장)
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+document.querySelectorAll(".lesson").forEach(sec => {
+  if (sec.id === "plan" || sec.id === "cheat") return;
+  const key = "ctp-done-" + sec.id;
+  const label = document.createElement("label");
+  label.className = "check";
+  label.innerHTML = '<input type="checkbox" id="chk-' + sec.id + '"> 이 단원 공부 + 프로그래머스 문제까지 끝!';
+  const box = label.querySelector("input");
+  const link = document.querySelector('nav.toc a[data-id="' + sec.id + '"]');
+  const apply = () => { label.classList.toggle("on", box.checked); link.classList.toggle("done", box.checked); };
+  box.checked = store.get(key) === "1"; apply();
+  box.addEventListener("change", () => { store.set(key, box.checked ? "1" : "0"); apply(); });
+  sec.appendChild(label);
+});
+// 지금 보고 있는 단원 목차에 표시
+const links = [...document.querySelectorAll("nav.toc a")];
+const io = new IntersectionObserver(es => {
+  es.forEach(e => {
+    if (e.isIntersecting) links.forEach(a => a.classList.toggle("active", a.dataset.id === e.target.id));
+  });
+}, { rootMargin: "-20% 0px -70% 0px" });
+document.querySelectorAll(".lesson").forEach(s => io.observe(s));
+</script>
+</body>
+</html>

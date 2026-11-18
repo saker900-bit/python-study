@@ -10,7 +10,7 @@
 4. 틀린 문제는 `오답노트`에 쿼리 한 줄만 적어두기
 
 프로그래머스 → 코딩테스트 연습 → **SQL 고득점 Kit**
-https://school.programmers.co.kr/learn/challenges?tab=sql_practice_kit
+<https://school.programmers.co.kr/learn/challenges?tab=sql_practice_kit>
 
 ---
 
