@@ -223,3 +223,43 @@ def interval_by_amount(recs, start, end, buckets=((0, 180), (180, 220), (220, 24
         out.append([label, round(st.mean(g), 2) if g else None, len(g)])
     share240 = round(sum(1 for f in feeds if f.amount >= 240) / len(feeds) * 100)
     return dict(buckets=out, share240=share240, n=len(pairs))
+
+
+def load_daily_stats(path):
+    """베이비타임 '통계(Stat)' 내보내기 CSV: 날짜별 합계만 있고 시각은 없다."""
+    import csv
+    rows = {}
+    with open(path, encoding="utf-8-sig") as f:
+        for x in csv.DictReader(f):
+            d = x["date"][:10]
+            num = lambda k: float(x.get(k) or 0)
+            milk = num("분유 총 양(ml)") + num("유축수유 총 양(ml)")
+            n = int(num("분유 횟수") + num("유축수유 횟수"))
+            rows[d] = dict(date=d, milk=milk, feeds=n, per=round(milk / n, 1) if n else 0, solid=num("이유식 총 양(ml)"),
+                           solid_n=int(num("이유식 횟수")), diapers=int(num("기저귀 총 횟수")), poo=int(num("기저귀 대변 횟수")),
+                           nap_min=num("낮잠 시간"), night_min=num("밤잠 시간"), night_n=int(num("밤잠 횟수")))
+    return rows
+
+
+def extend_with_stats(month, hist, stats, after, until):
+    """시각 기록이 끝난 날(after) 다음부터 until까지 통계 합계로 수유·기저귀를 이어 붙인다."""
+    add = [stats[k] for k in sorted(stats) if after < date.fromisoformat(k) <= until]
+    for s in add:
+        month["days"].append(dict(date=s["date"], milk=s["milk"], feeds=s["feeds"], per=s["per"], max=s["per"], formula=s["milk"], breast=0,
+                                  night_feeds=None, gap=None, diapers=s["diapers"], poo=s["poo"], feedpts=[], stats_only=True))
+        hist["days"].append(dict(date=s["date"], age=round((date.fromisoformat(s["date"]) - BIRTH).days / 30.44, 2), total=s["milk"], n=s["feeds"],
+                                 per=s["per"], max=s["per"], breast=0, night=None, gap=None))
+    for d in month["days"]:
+        st_ = stats.get(d["date"])
+        d["solid"] = st_["solid"] if st_ else 0
+    days = month["days"]
+    S = month["summary"]
+    S.update(days=len(days), milk=_mean([d["milk"] for d in days], 0), feeds=_mean([d["feeds"] for d in days], 1),
+             per_feed=round(sum(d["milk"] for d in days) / sum(d["feeds"] for d in days)), diapers=_mean([d["diapers"] for d in days], 1),
+             poo_days=sum(1 for d in days if d["poo"]), solids=sum(1 for d in days if d["solid"]),
+             solid_avg=_mean([d["solid"] for d in days if d["solid"]], 0) or 0, stats_from=(after + timedelta(days=1)).isoformat(), range_end=until.isoformat())
+    month["range"][1] = until.isoformat()
+    m = [x for x in hist["days"] if x["date"].startswith(month["range"][0][:7])]
+    row = [x for x in hist["months"] if x["month"] == month["range"][0][:7]][0]
+    row.update(days=len(m), total=round(st.mean(x["total"] for x in m)), n=round(st.mean(x["n"] for x in m), 1),
+               per=round(sum(x["total"] for x in m) / sum(x["n"] for x in m)), age=round(st.mean(x["age"] for x in m), 1))
